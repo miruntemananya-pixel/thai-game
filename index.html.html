@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ผู้พิทักษ์คำควบกล้ำ ป.4 - โดยครูป่าน</title>
+    <!-- Tailwind CSS สำหรับจัดตกแต่งหน้าจอให้สวยงามและรองรับมือถือ/แท็บเล็ต -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts ภาษาไทยเพื่อความน่ารักและอ่านง่าย -->
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', 'Mitr', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .thai-word {
+            font-family: 'Mitr', sans-serif;
+            text-shadow: 2px 4px 10px rgba(0, 0, 0, 0.4);
+        }
+        /* อนิเมชันการลอยของมอนสเตอร์ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+        /* อนิเมชันการเต้นของกรอบคำศัพท์ */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.98); opacity: 0.9; }
+            50% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(0.98); opacity: 0.9; }
+        }
+        .pulsing-card {
+            animation: pulse-ring 3s ease-in-out infinite;
+        }
+        /* ปรับแต่ง Scrollbar สำหรับการทบทวนคำศัพท์ท้ายเกม */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white overflow-x-hidden flex flex-col justify-between">
+
+    <!-- ปุ่มเปิด-ปิดเสียงประกอบเกม -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="soundToggle" class="bg-indigo-600 hover:bg-indigo-500 text-white p-3 rounded-full shadow-lg transition-transform active:scale-95 focus:outline-none">
+            <svg id="soundOnIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+            <svg id="soundOffIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zm11.293-7.707a1 1 0 011.414 0L20 9.586l1.707-1.707a1 1 0 01-1.414 1.414L21.414 11l1.707 1.707a1 1 0 01-1.414 1.414L20 12.414l-1.707 1.707a1 1 0 01-1.414-1.414L18.586 11l-1.707-1.707a1 1 0 010-1.414z"></path></svg>
+        </button>
+    </div>
+
+    <!-- ส่วนเนื้อหาหลักของเกม -->
+    <main class="flex-grow flex items-center justify-center p-4">
+        
+        <!-- 1. หน้าจอแรก (START SCREEN) -->
+        <div id="startScreen" class="w-full max-w-2xl bg-white bg-opacity-10 backdrop-blur-md rounded-3xl p-8 shadow-2xl border border-white border-opacity-10 text-center relative overflow-hidden">
+            <!-- เอฟเฟกต์วงแสงพื้นหลัง -->
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-purple-500 rounded-full blur-3xl opacity-30"></div>
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-blue-500 rounded-full blur-3xl opacity-30"></div>
+
+            <div class="relative z-10">
+                <!-- มาสคอตผู้พิทักษ์สุดน่ารัก -->
+                <div class="floating w-36 h-36 mx-auto mb-6 bg-gradient-to-tr from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg border-4 border-white">
+                    <svg class="w-24 h-24 text-white" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="40" fill="currentColor"/>
+                        <!-- ดวงตา -->
+                        <circle cx="38" cy="45" r="7" fill="black"/>
+                        <circle cx="36" cy="43" r="3" fill="white"/>
+                        <circle cx="62" cy="45" r="7" fill="black"/>
+                        <circle cx="60" cy="43" r="3" fill="white"/>
+                        <!-- แก้มสีชมพู -->
+                        <circle cx="28" cy="55" r="4" fill="#ff8ba7"/>
+                        <circle cx="72" cy="55" r="4" fill="#ff8ba7"/>
+                        <!-- รอยยิ้ม -->
+                        <path d="M 42 62 Q 50 70 58 62" stroke="black" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <!-- เสาอากาศเสกความรู้ -->
+                        <path d="M 50 15 L 50 5" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="50" cy="5" r="6" fill="#facc15"/>
+                    </svg>
+                </div>
+
+                <h1 class="text-4xl md:text-5xl font-black mb-1 tracking-wide bg-gradient-to-r from-yellow-300 via-pink-300 to-cyan-300 bg-clip-text text-transparent">
+                    ผู้พิทักษ์คำควบกล้ำ
+                </h1>
+                
+                <!-- เครดิตครูป่านผู้สร้างสรรค์บทเรียน -->
+                <p class="text-2xl font-bold text-yellow-300 mt-1 mb-2">
+                    โดย "ครูป่าน"
+                </p>
+                
+                <p class="text-indigo-200 text-base md:text-lg font-medium mb-6">
+                    เกมทบทวนทักษะภาษาไทยแสนสนุก ชั้นประถมศึกษาปีที่ 4
+                </p>
+
+                <!-- สถิติเบื้องต้นก่อนเริ่มเล่นเกม -->
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8 bg-black bg-opacity-25 p-4 rounded-2xl border border-white border-opacity-5">
+                    <div class="text-center">
+                        <p class="text-gray-400 text-xs">คำศัพท์รวม</p>
+                        <p class="text-xl font-bold text-yellow-300">30 คำ</p>
+                    </div>
+                    <div class="text-center border-x border-white border-opacity-10">
+                        <p class="text-gray-400 text-xs">พลังชีวิต</p>
+                        <p class="text-xl font-bold text-pink-300">5 ดวง ❤️</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-gray-400 text-xs">เวลาต่อข้อ</p>
+                        <p class="text-xl font-bold text-cyan-300">10 วิ ⏱️</p>
+                    </div>
+                </div>
+
+                <!-- ปุ่มควบคุมการเริ่มเล่น -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button id="btnPlay" class="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-emerald-400 to-green-500 hover:from-emerald-300 hover:to-green-400 text-gray-900 font-bold text-xl rounded-2xl shadow-lg shadow-green-500/20 hover:shadow-green-400/40 transform hover:-translate-y-1 transition-all active:translate-y-0 focus:outline-none">
+                        🚀 เริ่มเล่นเกมเลย!
+                    </button>
+                    <button id="btnGuide" class="w-full sm:w-auto px-8 py-4 bg-indigo-800 hover:bg-indigo-700 text-white font-semibold text-lg rounded-2xl shadow-lg border border-indigo-600 transition-all active:scale-95 focus:outline-none">
+                        📖 เรียนรู้ประเภทคำ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. หน้าจอเนื้อหาบทเรียน (STUDY/GUIDE SCREEN) -->
+        <div id="guideScreen" class="w-full max-w-4xl bg-white bg-opacity-10 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border border-white border-opacity-10 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl md:text-3xl font-bold text-yellow-300">📖 คู่มือภาษาไทย โดยครูป่าน</h2>
+                <button id="btnBackToMenu" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-medium rounded-xl transition-all active:scale-95">
+                    ย้อนกลับ
+                </button>
+            </div>
+
+            <!-- กล่องเนื้อหาแยกตามประเภทคำควบกล้ำ -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- บล็อกที่ 1: ควบแท้ -->
+                <div class="bg-emerald-950 bg-opacity-60 p-5 rounded-2xl border border-emerald-500 border-opacity-30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                            <h3 class="text-xl font-bold text-emerald-300">๑. คำควบกล้ำแท้</h3>
+                        </div>
+                        <p class="text-sm text-gray-200 leading-relaxed mb-4">
+                            คือ คำที่มีพยัญชนะต้น 2 ตัวเรียงกัน โดยพยัญชนะตัวหลังเป็น <strong class="text-emerald-300">ร, ล, ว</strong> และออกเสียงกล้ำพร้อมกันอย่างชัดเจน
+                        </p>
+                    </div>
+                    <div>
+                        <div class="bg-black bg-opacity-20 p-3 rounded-xl">
+                            <p class="text-xs text-emerald-400 mb-1 font-bold">ตัวอย่างคำพบบ่อย:</p>
+                            <p class="text-sm text-gray-300">กราบพระ, เกรงใจ, ปรับปรุง, คล่องแคล่ว, กว้างขวาง, ไขว่คว้า</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- บล็อกที่ 2: ควบไม่แท้ -->
+                <div class="bg-indigo-950 bg-opacity-60 p-5 rounded-2xl border border-indigo-500 border-opacity-30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-3 h-3 rounded-full bg-indigo-400"></span>
+                            <h3 class="text-xl font-bold text-indigo-300">๒. คำควบกล้ำไม่แท้</h3>
+                        </div>
+                        <p class="text-sm text-gray-200 leading-relaxed mb-4">
+                            คือ คำที่มีพยัญชนะต้น 2 ตัว โดยตัวหลังเป็น <strong>ร</strong> แต่เวลาอ่านจะ <strong class="text-indigo-300">ออกเสียงเฉพาะตัวหน้า</strong> หรือเปลี่ยนเสียงพยัญชนะ <strong class="text-pink-300">"ทร" เป็นเสียง "ซ"</strong>
+                        </p>
+                    </div>
+                    <div>
+                        <div class="bg-black bg-opacity-20 p-3 rounded-xl">
+                            <p class="text-xs text-indigo-400 mb-1 font-bold">ตัวอย่างคำพบบ่อย:</p>
+                            <p class="text-sm text-gray-300">จริงจัง, สระน้ำ, สร้อยคอ, ทรัพย์สิน (ทร -> ซ), ต้นไทร</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- บล็อกที่ 3: คำลวง -->
+                <div class="bg-red-950 bg-opacity-60 p-5 rounded-2xl border border-red-500 border-opacity-30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-3 h-3 rounded-full bg-red-400"></span>
+                            <h3 class="text-xl font-bold text-red-300">๓. ไม่ใช่คำควบกล้ำ</h3>
+                        </div>
+                        <p class="text-sm text-gray-200 leading-relaxed mb-4">
+                            ระวังโดนหลอก! คำที่มีพยัญชนะต้น 2 ตัว แต่ออกเสียงคนละพยางค์ หรือเป็น <strong class="text-red-300">อักษรนำ (ห นำ)</strong> จะไม่ใช่คำควบกล้ำ
+                        </p>
+                    </div>
+                    <div>
+                        <div class="bg-black bg-opacity-20 p-3 rounded-xl">
+                            <p class="text-xs text-red-400 mb-1 font-bold">ตัวอย่างคำลวงยอดฮิต:</p>
+                            <p class="text-sm text-gray-300">ไข้หวัด (ห นำ), ตลาด (อักษรนำ), ขยัน, สลาย</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มเตรียมความพร้อม -->
+            <div class="mt-8 text-center">
+                <button id="btnPlayFromGuide" class="px-12 py-4 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-300 hover:to-orange-400 text-gray-900 font-bold text-xl rounded-2xl shadow-lg transform hover:-translate-y-1 transition-all">
+                    เข้าใจเนื้อหาแล้ว เริ่มเล่นเลย! 🎮
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. หน้าจอการเล่นเกม (GAMEPLAY SCREEN) -->
+        <div id="gameScreen" class="w-full max-w-3xl bg-white bg-opacity-10 backdrop-blur-md rounded-3xl p-5 md:p-8 shadow-2xl border border-white border-opacity-10 hidden relative">
+            
+            <!-- ส่วนแสดงผลคะแนนและจำนวนหัวใจ (5 ดวง) -->
+            <div class="flex justify-between items-center mb-6">
+                <!-- คะแนนสะสม และ Combo -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-indigo-900 bg-opacity-60 px-4 py-2 rounded-2xl border border-indigo-500 border-opacity-30">
+                        <span class="text-xs text-indigo-300 block">คะแนน</span>
+                        <span id="scoreText" class="text-2xl font-bold text-yellow-300">0</span>
+                    </div>
+                    <div id="comboContainer" class="bg-pink-900 bg-opacity-60 px-4 py-2 rounded-2xl border border-pink-500 border-opacity-30 transition-all opacity-0">
+                        <span class="text-xs text-pink-300 block">ต่อเนื่อง</span>
+                        <span id="comboText" class="text-2xl font-bold text-pink-300">x0</span>
+                    </div>
+                </div>
+
+                <!-- ลำดับข้อปัจจุบัน -->
+                <div class="text-right">
+                    <span class="text-xs text-gray-400 block">ข้อที่</span>
+                    <span id="progressText" class="text-lg font-bold text-cyan-300">0/30</span>
+                </div>
+
+                <!-- แถบแสดงหัวใจ 5 ดวง (อัปเดตใหม่) -->
+                <div class="flex items-center gap-1">
+                    <div id="heart1" class="text-red-500 text-2xl transition-all duration-300">❤️</div>
+                    <div id="heart2" class="text-red-500 text-2xl transition-all duration-300">❤️</div>
+                    <div id="heart3" class="text-red-500 text-2xl transition-all duration-300">❤️</div>
+                    <div id="heart4" class="text-red-500 text-2xl transition-all duration-300">❤️</div>
+                    <div id="heart5" class="text-red-500 text-2xl transition-all duration-300">❤️</div>
+                </div>
+            </div>
+
+            <!-- หลอดเวลาถอยหลัง (ขยายเป็น 10 วินาที) -->
+            <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden mb-6 border border-white border-opacity-10">
+                <div id="timerBar" class="bg-gradient-to-r from-cyan-400 to-blue-500 h-full w-full transition-all duration-100 ease-linear"></div>
+            </div>
+
+            <!-- โซนกระดานแสดงคำศัพท์และมอนสเตอร์ผู้พิทักษ์ -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center mb-8">
+                
+                <!-- มอนสเตอร์ผู้ตอบสนองการเล่น -->
+                <div class="flex flex-col items-center justify-center md:col-span-1">
+                    <div id="mascotWrapper" class="floating w-32 h-32 bg-gradient-to-tr from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg border-4 border-white transition-all duration-300">
+                        <svg id="mascotSvg" class="w-20 h-20 text-white" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="50" r="40" fill="currentColor"/>
+                            <!-- ตาของมอนสเตอร์ -->
+                            <g id="mascotEyes">
+                                <circle cx="38" cy="45" r="7" fill="black"/>
+                                <circle cx="36" cy="43" r="3" fill="white"/>
+                                <circle cx="62" cy="45" r="7" fill="black"/>
+                                <circle cx="60" cy="43" r="3" fill="white"/>
+                            </g>
+                            <!-- แก้มแดงผึ่งผาย -->
+                            <circle cx="28" cy="55" r="4" fill="#ff8ba7"/>
+                            <circle cx="72" cy="55" r="4" fill="#ff8ba7"/>
+                            <!-- ปากขยับได้ -->
+                            <path id="mascotMouth" d="M 42 62 Q 50 70 58 62" stroke="black" stroke-width="4" stroke-linecap="round" fill="none"/>
+                            <!-- ส่วนหู/เสาอากาศ -->
+                            <path d="M 50 15 L 50 5" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                            <circle cx="50" cy="5" r="6" fill="#facc15"/>
+                        </svg>
+                    </div>
+                    <span id="mascotSpeech" class="mt-3 bg-black bg-opacity-40 px-3 py-1 rounded-full text-xs text-indigo-200 border border-white border-opacity-10 text-center">
+                        สู้ๆ นะนักเรียนของครูป่าน!
+                    </span>
+                </div>
+
+                <!-- แผ่นป้ายแสดงคำศัพท์ -->
+                <div class="md:col-span-2 bg-gradient-to-b from-indigo-950 to-slate-900 border-2 border-indigo-400 rounded-3xl p-8 text-center flex flex-col justify-center items-center relative shadow-inner overflow-hidden pulsing-card">
+                    <div class="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none"></div>
+                    <span class="text-xs tracking-wider text-indigo-400 uppercase mb-2 font-bold">คำศัพท์ปัจจุบันคือ...</span>
+                    <!-- คำศัพท์ภาษาไทยตัวโตๆ -->
+                    <h2 id="currentWordText" class="thai-word text-4xl md:text-5xl font-black text-white tracking-wide transition-all duration-300 select-all">
+                        กำลังโหลด...
+                    </h2>
+                </div>
+            </div>
+
+            <!-- ปุ่มตัวเลือกคำตอบ 3 สไตล์ สัมผัสง่ายและใหญ่สะใจ -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                <!-- ตัวเลือกที่ 1: ควบแท้ -->
+                <button onclick="submitAnswer('true')" class="flex flex-col items-center justify-center p-4 bg-gradient-to-b from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 rounded-2xl shadow-lg border-2 border-emerald-300 border-opacity-50 transition-all transform active:scale-95 focus:outline-none select-none">
+                    <span class="text-3xl mb-1">🟢</span>
+                    <span class="text-xl font-bold text-white leading-tight">ควบกล้ำแท้</span>
+                    <span class="text-[10px] text-emerald-100 mt-1">ร, ล, ว ออกเสียงพร้อมกัน</span>
+                </button>
+
+                <!-- ตัวเลือกที่ 2: ควบไม่แท้ -->
+                <button onclick="submitAnswer('false')" class="flex flex-col items-center justify-center p-4 bg-gradient-to-b from-sky-500 to-sky-700 hover:from-sky-400 hover:to-sky-600 rounded-2xl shadow-lg border-2 border-sky-300 border-opacity-50 transition-all transform active:scale-95 focus:outline-none select-none">
+                    <span class="text-3xl mb-1">🔵</span>
+                    <span class="text-xl font-bold text-white leading-tight">ควบกล้ำไม่แท้</span>
+                    <span class="text-[10px] text-sky-100 mt-1">ออกเสียงเฉพาะตัวหน้า / ทร เป็น ซ</span>
+                </button>
+
+                <!-- ตัวเลือกที่ 3: คำลวง / ไม่ใช่ควบกล้ำ -->
+                <button onclick="submitAnswer('none')" class="flex flex-col items-center justify-center p-4 bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 rounded-2xl shadow-lg border-2 border-rose-300 border-opacity-50 transition-all transform active:scale-95 focus:outline-none select-none">
+                    <span class="text-3xl mb-1">🔴</span>
+                    <span class="text-xl font-bold text-white leading-tight">ไม่ใช่คำควบกล้ำ</span>
+                    <span class="text-[10px] text-rose-100 mt-1">ห นำ, อักษรนำ, พยัญชนะเดี่ยว</span>
+                </button>
+            </div>
+
+            <!-- ข้อความแนะนำสำหรับคุณครู -->
+            <div class="text-center text-xs text-gray-400">
+                คุณครูป่านสามารถคลิกเมาส์ หรือให้นักเรียนใช้นิ้วกดสัมผัสหน้าจอสมาร์ตบอร์ดเพื่อตอบคำถามได้ครับ
+            </div>
+        </div>
+
+        <!-- 4. หน้าจอสรุปคะแนนหลังจบเกม (RESULT / SCOREBOARD SCREEN) -->
+        <div id="resultScreen" class="w-full max-w-3xl bg-white bg-opacity-10 backdrop-blur-md rounded-3xl p-6 md:p-8 shadow-2xl border border-white border-opacity-10 hidden">
+            <div class="text-center mb-8 relative">
+                <!-- ไอคอนถ้วยรางวัลเกียรติยศ -->
+                <div class="w-24 h-24 mx-auto mb-4 bg-yellow-400 text-gray-900 rounded-full flex items-center justify-center shadow-lg border-4 border-white text-4xl font-bold">
+                    🏆
+                </div>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-yellow-300 mb-2">บทเรียนโดยครูป่าน</h2>
+                <p class="text-indigo-200">คุณครูป่านภูมิใจในตัวเธอมาก! มารับเหรียญรางวัลพิทักษ์คำควบกล้ำกันเถอะ!</p>
+            </div>
+
+            <!-- การ์ดแสดงสถิติและคะแนนอย่างละเอียด -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-indigo-950 bg-opacity-60 p-4 rounded-2xl border border-indigo-500 border-opacity-20 text-center">
+                    <span class="text-xs text-gray-400 block mb-1">คะแนนรวม</span>
+                    <span id="finalScore" class="text-2xl md:text-3xl font-black text-yellow-300">0</span>
+                </div>
+                <div class="bg-indigo-950 bg-opacity-60 p-4 rounded-2xl border border-indigo-500 border-opacity-20 text-center">
+                    <span class="text-xs text-gray-400 block mb-1">ความแม่นยำ</span>
+                    <span id="finalAccuracy" class="text-2xl md:text-3xl font-black text-green-300">0%</span>
+                </div>
+                <div class="bg-indigo-950 bg-opacity-60 p-4 rounded-2xl border border-indigo-500 border-opacity-20 text-center">
+                    <span class="text-xs text-gray-400 block mb-1">ตอบถูกสะสม</span>
+                    <span id="finalCorrect" class="text-2xl md:text-3xl font-black text-emerald-300">0/30</span>
+                </div>
+                <div class="bg-indigo-950 bg-opacity-60 p-4 rounded-2xl border border-indigo-500 border-opacity-20 text-center">
+                    <span class="text-xs text-gray-400 block mb-1">คอมโบสูงสุด</span>
+                    <span id="finalCombo" class="text-2xl md:text-3xl font-black text-pink-300">0</span>
+                </div>
+            </div>
+
+            <!-- กล่องรางวัลตามเกณฑ์ผลงาน (Grading system) -->
+            <div class="bg-gradient-to-r from-purple-900 to-indigo-950 p-5 rounded-2xl border border-purple-500 border-opacity-30 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="badgeGrade" class="w-16 h-16 bg-white bg-opacity-10 text-pink-300 rounded-2xl flex items-center justify-center font-black text-3xl border border-pink-400">
+                        A+
+                    </div>
+                    <div>
+                        <h4 id="badgeTitle" class="text-xl font-bold text-pink-300">ศิษย์รักครูป่านสุดเก่ง!</h4>
+                        <p id="badgeDesc" class="text-sm text-gray-300 leading-snug">เก่งมากจ้า มารับเกียรติบัตรการสะกดคำยอดเยี่ยมไปเลย!</p>
+                    </div>
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <button id="btnRestart" class="flex-1 md:flex-none px-6 py-3 bg-green-500 hover:bg-green-400 text-gray-900 font-bold rounded-xl shadow-md transition-all active:scale-95">
+                        🔄 เล่นอีกครั้ง
+                    </button>
+                    <button id="btnMainMenu" class="flex-1 md:flex-none px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white font-semibold rounded-xl transition-all active:scale-95">
+                        🏠 เมนูหลัก
+                    </button>
+                </div>
+            </div>
+
+            <!-- รายการทบทวนคำศัพท์ที่เฉลยและบันทึกข้อผิดพลาด -->
+            <div>
+                <h3 class="text-lg font-bold mb-3 text-cyan-300 flex items-center gap-2">
+                    🔍 รีวิวคลังคำศัพท์ (เรียนรู้ร่วมกันกับครูป่าน)
+                </h3>
+                <div id="reviewContainer" class="max-h-60 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 bg-black bg-opacity-25 p-4 rounded-2xl border border-white border-opacity-5">
+                    <!-- รายชื่อคำศัพท์จะมาแสดงด้วย javascript -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ส่วนท้ายแสดงผู้แต่งอย่างชัดเจน -->
+    <footer class="p-4 text-center text-sm text-indigo-300 bg-black bg-opacity-25 border-t border-white border-opacity-5 relative z-10">
+        ออกแบบบทเรียนโดย <strong class="text-yellow-400">ครูป่าน</strong> เพื่อเสริมสร้างการเรียนรู้ภาษาไทย 🇹🇭 © 2026 ผู้พิทักษ์คำควบกล้ำ ป.๔
+    </footer>
+
+    <!-- ส่วนควบคุมการทำงานของเกมด้วย JavaScript -->
+    <script>
+        // คลังคำศัพท์คัดสรร 30 คำ (ปรับประเภทคำและคำอธิบายเรียบร้อยแล้ว)
+        const wordBank = [
+            // Category: true (คำควบกล้ำแท้) - 15 คำ
+            { word: "กราบพระ", type: "true", hint: "กริยาสุภาพแสดงความเคารพ ตัวหลังคือ ร ออกเสียงพร้อมกัน" },
+            { word: "เกรงใจ", type: "true", hint: "ความเกรงและให้เกียรติ ตัวหลังคือ ร ออกเสียงพร้อมกัน" },
+            { word: "ครื้นเครง", type: "true", hint: "สนุกสนานเฮฮา ตัวหลังคือ ร ออกเสียงพร้อมกัน" },
+            { word: "พร้อมเพรียง", type: "true", hint: "รวมพลังสามัคคี ตัวหลังคือ ร ออกเสียงพร้อมกัน" },
+            { word: "ปรับปรุง", type: "true", hint: "ทำให้มีประสิทธิภาพดีขึ้น ตัวหลังคือ ร ออกเสียงพร้อมกัน" },
+            { word: "กลมเกลียว", type: "true", hint: "รักใคร่กลมกลืนเป็นหนึ่งเดียว ตัวหลังคือ ล ออกเสียงพร้อมกัน" },
+            { word: "คล่องแคล่ว", type: "true", hint: "ว่องไว ทำงานได้เป็นอย่างดี ตัวหลังคือ ล ออกเสียงพร้อมกัน" },
+            { word: "เปลี่ยนแปลง", type: "true", hint: "ทำให้เปลี่ยนรูปแบบไป ตัวหลังคือ ล ออกเสียงพร้อมกัน" },
+            { word: "ปลูกสร้าง", type: "true", hint: "การสร้างอาคารที่อยู่อาศัย ตัวหลังคือ ล ออกเสียงพร้อมกัน" },
+            { word: "เพลิดเพลิน", type: "true", hint: "สนุกสุขใจจนลืมเวลาตัวหลังคือ ล ออกเสียงพร้อมกัน" },
+            { word: "กว้างขวาง", type: "true", hint: "มีพื้นที่เยอะแยะ ตัวหลังคือ ว ออกเสียงพร้อมกัน" },
+            { word: "ขว้างขวาน", type: "true", hint: "ขว้างปาเครื่องมือคมๆ ตัวหลังคือ ว ออกเสียงพร้อมกัน" },
+            { word: "ไขว่คว้า", type: "true", hint: "ความพยายามในการค้นหา ตัวหลังคือ ว ออกเสียงพร้อมกัน" },
+            { word: "คว่ำขัน", type: "true", hint: "สลับเอาหน้าขันตกลงล่าง ตัวหลังคือ ว ออกเสียงพร้อมกัน" },
+            { word: "แตงกวา", type: "true", hint: "ผลไม้พืชล้มลุกกินอร่อย ตัวหลังคือ ว ออกเสียงพร้อมกัน" },
+
+            // Category: false (คำควบกล้ำไม่แท้) - 12 คำ
+            { word: "จริงจัง", type: "false", hint: "สะกดด้วย ร แต่อ่านออกเสียงเฉพาะ จ จาน" },
+            { word: "สระน้ำ", type: "false", hint: "สะกดด้วย ร แต่อ่านออกเสียงเฉพาะ ส เสือ" },
+            { word: "เศรษฐี", type: "false", hint: "สะกดด้วย ร แต่อ่านออกเสียงเฉพาะ ศ ศาลา" },
+            { word: "สร้อยคอ", type: "false", hint: "สะกดด้วย ร แต่อ่านออกเสียงเฉพาะ ส เสือ" },
+            { word: "โศกเศร้า", type: "false", hint: "สะกดด้วย ร แต่อ่านออกเสียงเฉพาะ ศ ศาลา" },
+            { word: "ทรวดทรง", type: "false", hint: "เปลี่ยนเสียงพยัญชนะต้น ทร เป็นเสียง ซ โซ่" },
+            { word: "ทรัพย์สิน", type: "false", hint: "เปลี่ยนเสียงพยัญชนะต้น ทร เป็นเสียง ซ โซ่" },
+            { word: "ต้นไทร", type: "false", hint: "เปลี่ยนเสียงพยัญชนะต้น ทร เป็นเสียง ซ โซ่" },
+            { word: "รับทราบ", type: "false", hint: "เปลี่ยนเสียงพยัญชนะต้น ทร เป็นเสียง ซ โซ่" },
+            { word: "ฉะเชิงเทรา", type: "false", hint: "ชื่อจังหวัดไทย เปลี่ยนเสียง ทร เป็นเสียง ซ โซ่" },
+            { word: "พุทรา", type: "false", hint: "ผลไม้ลูกกลมสีเขียว-แดง เปลี่ยน ทร เป็นเสียง ซ โซ่" },
+            { word: "ทรุดโทรม", type: "false", hint: "เก่าแก่ ทรุดโทรมลงไป เปลี่ยน ทร เป็นเสียง ซ โซ่" },
+
+            // Category: none (ไม่ใช่คำควบกล้ำ - คำลวง) - 3 คำ
+            { word: "ไข้หวัด", type: "none", hint: "ระวังโดนหลอก! คำนี้เป็นอักษรนำ (ห นำ ว)" },
+            { word: "ตลาด", type: "none", hint: "ระวังโดนหลอก! คำนี้เป็นอักษรนำ ออกเสียง ตะ-ลาด" },
+            { word: "สัญญา", type: "none", hint: "ระวังโดนหลอก! พยัญชนะต้น ส ตัวเดี่ยว ไม่กล้ำกับใคร" }
+        ];
+
+        // ตัวแปรควบคุมเกม
+        let gameActive = false;
+        let soundEnabled = true;
+        let currentWordIndex = 0;
+        let shuffledWords = [];
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let lives = 5; // กำหนดเริ่มต้นด้วยพลังชีวิต 5 ดวงตามโจทย์ครูป่าน
+        const maxLives = 5; 
+        let correctAnswersCount = 0;
+        let userStats = []; 
+        let timerInterval = null;
+        let timeLeft = 100; 
+        const maxTimePerWord = 10000; // ข้อละ 10 วินาที (10,000 มิลลิวินาที) ตามโจทย์ครูป่าน
+        let wordStartTime = 0;
+
+        // เชื่อมต่อ UI Elements 
+        const startScreen = document.getElementById('startScreen');
+        const guideScreen = document.getElementById('guideScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+
+        const btnPlay = document.getElementById('btnPlay');
+        const btnGuide = document.getElementById('btnGuide');
+        const btnBackToMenu = document.getElementById('btnBackToMenu');
+        const btnPlayFromGuide = document.getElementById('btnPlayFromGuide');
+        const btnRestart = document.getElementById('btnRestart');
+        const btnMainMenu = document.getElementById('btnMainMenu');
+
+        const scoreText = document.getElementById('scoreText');
+        const progressText = document.getElementById('progressText');
+        const currentWordText = document.getElementById('currentWordText');
+        const comboContainer = document.getElementById('comboContainer');
+        const comboText = document.getElementById('comboText');
+        const timerBar = document.getElementById('timerBar');
+
+        const mascotWrapper = document.getElementById('mascotWrapper');
+        const mascotSpeech = document.getElementById('mascotSpeech');
+        const mascotSvg = document.getElementById('mascotSvg');
+        const mascotEyes = document.getElementById('mascotEyes');
+        const mascotMouth = document.getElementById('mascotMouth');
+
+        const finalScore = document.getElementById('finalScore');
+        const finalAccuracy = document.getElementById('finalAccuracy');
+        const finalCorrect = document.getElementById('finalCorrect');
+        const finalCombo = document.getElementById('finalCombo');
+        const badgeGrade = document.getElementById('badgeGrade');
+        const badgeTitle = document.getElementById('badgeTitle');
+        const badgeDesc = document.getElementById('badgeDesc');
+        const reviewContainer = document.getElementById('reviewContainer');
+
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+        const soundToggle = document.getElementById('soundToggle');
+
+        // ฟังก์ชันสร้างเสียงเอฟเฟกต์ด้วย Web Audio API (ไม่ต้องพึ่งไฟล์เสียงจากข้างนอก)
+        const playSound = (type) => {
+            if (!soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (type === 'correct') {
+                    // เสียงตอบถูก น่ารัก สดใส
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.setValueAtTime(392, ctx.currentTime); 
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime + 0.1); 
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } else if (type === 'wrong') {
+                    // เสียงตอบผิด/เตือนเบาๆ
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(120, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.4);
+                } else if (type === 'tick') {
+                    // เสียงกระดิกเตือนเมื่อใกล้หมดเวลา
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.setValueAtTime(1000, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.02, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.06);
+                } else if (type === 'victory') {
+                    // เสียงแฟนแชร์เพลงชนะเกรียงไกร
+                    const notes = [261.63, 329.63, 392.00, 523.25, 659.25]; 
+                    notes.forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+                        gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.25);
+                        osc.start(ctx.currentTime + idx * 0.08);
+                        osc.stop(ctx.currentTime + idx * 0.08 + 0.3);
+                    });
+                } else if (type === 'heart_lost') {
+                    // เสียงเสียหัวใจ
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.setValueAtTime(400, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(200, ctx.currentTime + 0.4);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.45);
+                }
+            } catch (err) {
+                console.warn("ระบบเบราว์เซอร์บล็อก AudioContext รอดำเนินการตอบสนองจากผู้ใช้", err);
+            }
+        };
+
+        // สลับสถานะเปิดปิดเสียง
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                soundOnIcon.classList.remove('hidden');
+                soundOffIcon.classList.add('hidden');
+                playSound('correct');
+            } else {
+                soundOnIcon.classList.add('hidden');
+                soundOffIcon.classList.remove('hidden');
+            }
+        });
+
+        // สลับเปลี่ยนหน้าจอแสดงผล
+        const showScreen = (screen) => {
+            startScreen.classList.add('hidden');
+            guideScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            screen.classList.remove('hidden');
+        };
+
+        // จัดการเหตุการณ์ปุ่มนำทาง
+        btnPlay.addEventListener('click', () => startNewGame());
+        btnPlayFromGuide.addEventListener('click', () => startNewGame());
+        btnGuide.addEventListener('click', () => showScreen(guideScreen));
+        btnBackToMenu.addEventListener('click', () => showScreen(startScreen));
+        btnMainMenu.addEventListener('click', () => showScreen(startScreen));
+        btnRestart.addEventListener('click', () => startNewGame());
+
+        // ฟังก์ชันสุ่มเรียงลำดับอาร์เรย์ (Fisher-Yates)
+        const shuffle = (array) => {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        };
+
+        // เริ่มต้นเซ็ตอัพรอบเกมใหม่
+        const startNewGame = () => {
+            gameActive = true;
+            currentWordIndex = 0;
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            lives = 5; // เริ่มต้นที่ 5 พลังชีวิต
+            correctAnswersCount = 0;
+            userStats = [];
+            
+            // สุ่มสลับคำศัพท์ทั้งหมด 30 คำที่จัดเตรียมไว้
+            shuffledWords = shuffle(wordBank);
+
+            // เคลียร์ค่าส่วนควบคุม UI
+            scoreText.textContent = score;
+            progressText.textContent = `0/${shuffledWords.length}`;
+            comboContainer.classList.add('opacity-0');
+            updateHeartsUI();
+            setMascotState('normal', 'ครูป่านคอยเชียร์อยู่นะจ๊ะ! มาลุยกันเลย!');
+
+            showScreen(gameScreen);
+            loadWord();
+        };
+
+        // อัปเดตแถบหัวใจ (5 ดวง) บนหน้าจออย่างแม่นยำ
+        const updateHeartsUI = () => {
+            for (let i = 1; i <= maxLives; i++) {
+                const heartEl = document.getElementById(`heart${i}`);
+                if (i <= lives) {
+                    heartEl.style.opacity = '1';
+                    heartEl.style.transform = 'scale(1)';
+                } else {
+                    heartEl.style.opacity = '0.15';
+                    heartEl.style.transform = 'scale(0.8)';
+                }
+            }
+        };
+
+        // เปลี่ยนท่าทางและคำพูดของมอนสเตอร์ตามผลการตอบ
+        const setMascotState = (state, speechText) => {
+            mascotSpeech.textContent = speechText;
+
+            if (state === 'normal') {
+                mascotWrapper.className = "floating w-32 h-32 bg-gradient-to-tr from-indigo-500 to-indigo-700 rounded-full flex items-center justify-center shadow-lg border-4 border-white transition-all duration-300";
+                mascotEyes.innerHTML = `
+                    <circle cx="38" cy="45" r="7" fill="black"/>
+                    <circle cx="36" cy="43" r="3" fill="white"/>
+                    <circle cx="62" cy="45" r="7" fill="black"/>
+                    <circle cx="60" cy="43" r="3" fill="white"/>
+                `;
+                mascotMouth.setAttribute('d', 'M 42 62 Q 50 70 58 62');
+            } else if (state === 'correct') {
+                mascotWrapper.className = "floating w-32 h-32 bg-gradient-to-tr from-emerald-400 to-green-600 rounded-full flex items-center justify-center shadow-lg border-4 border-white transition-all duration-300 scale-110";
+                mascotEyes.innerHTML = `
+                    <path d="M 31 42 Q 38 35 45 42" stroke="black" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <path d="M 55 42 Q 62 35 69 42" stroke="black" stroke-width="4" stroke-linecap="round" fill="none"/>
+                `;
+                mascotMouth.setAttribute('d', 'M 35 60 Q 50 75 65 60');
+            } else if (state === 'wrong') {
+                mascotWrapper.className = "w-32 h-32 bg-gradient-to-tr from-rose-500 to-red-700 rounded-full flex items-center justify-center shadow-lg border-4 border-white transition-all duration-300 scale-95";
+                mascotEyes.innerHTML = `
+                    <path d="M 32 38 L 44 50 M 44 38 L 32 50" stroke="black" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M 56 38 L 68 50 M 68 38 L 56 50" stroke="black" stroke-width="4" stroke-linecap="round"/>
+                `;
+                mascotMouth.setAttribute('d', 'M 42 65 Q 50 55 58 65');
+            }
+        };
+
+        // นับเวลาถอยหลัง 10 วินาทีในแต่ละข้อ
+        const startTimer = () => {
+            clearInterval(timerInterval);
+            wordStartTime = Date.now();
+            let elapsed = 0;
+
+            timerInterval = setInterval(() => {
+                elapsed = Date.now() - wordStartTime;
+                const ratio = Math.max(0, 1 - (elapsed / maxTimePerWord));
+                timeLeft = ratio * 100;
+                timerBar.style.width = `${timeLeft}%`;
+
+                // เปลี่ยนสีหลอดเวลาแจ้งเตือนความเร่งรีบ
+                if (timeLeft < 30) {
+                    timerBar.className = "bg-gradient-to-r from-red-500 to-rose-600 h-full w-full transition-all duration-100 ease-linear";
+                    if (Math.floor(elapsed) % 1000 < 100) {
+                        playSound('tick'); // เสียงคลิกเร่งเวลาท้ายข้อ
+                    }
+                } else if (timeLeft < 60) {
+                    timerBar.className = "bg-gradient-to-r from-yellow-400 to-orange-500 h-full w-full transition-all duration-100 ease-linear";
+                } else {
+                    timerBar.className = "bg-gradient-to-r from-cyan-400 to-blue-500 h-full w-full transition-all duration-100 ease-linear";
+                }
+
+                if (elapsed >= maxTimePerWord) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 100);
+        };
+
+        // แสดงผลคำศัพท์บนหน้าจอปัจจุบัน
+        const loadWord = () => {
+            if (currentWordIndex >= shuffledWords.length) {
+                endGame();
+                return;
+            }
+
+            const currentObj = shuffledWords[currentWordIndex];
+            currentWordText.textContent = currentObj.word;
+            progressText.textContent = `${currentWordIndex + 1}/${shuffledWords.length}`;
+
+            // สลับข้อความกระตุ้นอารมณ์เด็กๆ
+            if (currentWordIndex > 0) {
+                setMascotState('normal', getRandomMotivator());
+            }
+
+            startTimer();
+        };
+
+        // คำคมนำทางและต้อนรับเด็กๆ ของครูป่าน
+        const getRandomMotivator = () => {
+            const msgs = [
+                "คำต่อไปมาแล้วจ้า สังเกตตัวควบดีๆ นะ!",
+                "ใจเย็นๆ มีเวลาคิด 10 วินาทีเต็มเลย!",
+                "เก่งขึ้นทุกข้อเลยพวกเรา!",
+                "อ่านสะกดในใจก่อนตอบนะจ๊ะ",
+                "ว้าว! เรียนเรื่องคำควบกล้ำกับครูป่านสนุกจังเลย!"
+            ];
+            return msgs[Math.floor(Math.random() * msgs.length)];
+        };
+
+        // จัดการเมื่อกดปุ่มส่งคำตอบ
+        window.submitAnswer = (selectedType) => {
+            if (!gameActive) return;
+            clearInterval(timerInterval);
+
+            const currentObj = shuffledWords[currentWordIndex];
+            const isCorrect = (selectedType === currentObj.type);
+
+            // บันทึกสถิติเพื่อทบทวนหลังจบเกม
+            userStats.push({
+                word: currentObj.word,
+                type: currentObj.type,
+                hint: currentObj.hint,
+                userAnswer: selectedType,
+                correct: isCorrect
+            });
+
+            if (isCorrect) {
+                handleCorrectAnswer();
+            } else {
+                handleIncorrectAnswer(false);
+            }
+
+            currentWordIndex++;
+            
+            // รอดีเลย์เล็กน้อยเพื่อให้เด็กๆ ทราบผลสะท้อนกลับก่อนขึ้นข้อใหม่
+            setTimeout(() => {
+                if (lives > 0) {
+                    loadWord();
+                } else {
+                    endGame();
+                }
+            }, 1200);
+        };
+
+        // จัดการเมื่อผลการตอบ "ถูกต้อง"
+        const handleCorrectAnswer = () => {
+            playSound('correct');
+            correctAnswersCount++;
+            combo++;
+            if (combo > maxCombo) maxCombo = combo;
+
+            // คํานวณโบนัสคะแนนตามความต่อเนื่องของ Combo
+            const basePoints = 100;
+            const comboBonus = (combo - 1) * 20;
+            score += (basePoints + comboBonus);
+            scoreText.textContent = score;
+
+            // เอฟเฟกต์เด้งคะแนน Combo
+            if (combo > 1) {
+                comboText.textContent = `x${combo}`;
+                comboContainer.classList.remove('opacity-0');
+                comboContainer.classList.add('scale-110');
+                setTimeout(() => comboContainer.classList.remove('scale-110'), 200);
+            }
+
+            setMascotState('correct', 'ยอดเยี่ยมมาก! ได้รับพลังเพิ่มแล้ว! 🎉');
+        };
+
+        // จัดการเมื่อผลการตอบ "ผิด" หรือ "หมดเวลา"
+        const handleIncorrectAnswer = (isTimeout) => {
+            playSound('wrong');
+            combo = 0;
+            comboContainer.classList.add('opacity-0');
+            lives--;
+            updateHeartsUI();
+
+            const currentObj = shuffledWords[currentWordIndex];
+            const typeLabel = getThaiCategoryLabel(currentObj.type);
+
+            let msg = "";
+            if (isTimeout) {
+                msg = `หมดเวลา! คำว่า "${currentObj.word}" เป็น ${typeLabel}`;
+            } else {
+                msg = `อุ๊ยเกือบถูก! คำว่า "${currentObj.word}" เป็น ${typeLabel}`;
+            }
+
+            setMascotState('wrong', msg);
+            playSound('heart_lost');
+        };
+
+        // จัดการกรณีที่นักเรียนใช้เวลาเกิน 10 วินาที
+        const handleTimeOut = () => {
+            const currentObj = shuffledWords[currentWordIndex];
+            userStats.push({
+                word: currentObj.word,
+                type: currentObj.type,
+                hint: currentObj.hint,
+                userAnswer: 'timeout',
+                correct: false
+            });
+
+            handleIncorrectAnswer(true);
+
+            currentWordIndex++;
+            setTimeout(() => {
+                if (lives > 0) {
+                    loadWord();
+                } else {
+                    endGame();
+                }
+            }, 1500);
+        };
+
+        // แปลงคีย์เวิร์ดประเภทเป็นภาษาไทยที่เหมาะสม
+        const getThaiCategoryLabel = (type) => {
+            switch (type) {
+                case 'true': return 'คำควบกล้ำแท้';
+                case 'false': return 'คำควบกล้ำไม่แท้';
+                case 'none': return 'ไม่ใช่คำควบกล้ำ';
+                default: return 'คำปริศนา';
+            }
+        };
+
+        // จบกระบวนการเล่น แสดงผลลัพธ์
+        const endGame = () => {
+            gameActive = false;
+            clearInterval(timerInterval);
+            playSound('victory');
+
+            // บันทึกและพิมพ์ข้อมูลลงผลสรุปเกณฑ์คะแนน
+            finalScore.textContent = score;
+            const accuracy = Math.round((correctAnswersCount / Math.max(1, userStats.length)) * 100);
+            finalAccuracy.textContent = `${accuracy}%`;
+            finalCorrect.textContent = `${correctAnswersCount}/${shuffledWords.length}`;
+            finalCombo.textContent = maxCombo;
+
+            // คำนวณเกียรติบัตรเหรียญรางวัลของครูป่าน
+            setupBadge(accuracy);
+
+            // แสดงตารางสรุปรวบยอดเพื่อให้นักเรียนทุกคนได้มีส่วนทบทวนท้ายคาบ
+            renderReviewList();
+
+            showScreen(resultScreen);
+        };
+
+        // ตรวจสอบระดับความก้าวหน้าและการจำแนกคะแนนเพื่อจัดเกรดและเกียรติบัตรรางวัล
+        const setupBadge = (accuracy) => {
+            let grade = 'F';
+            let title = 'พยายามอีกนิดนะ!';
+            let desc = 'อย่าเพิ่งถ้อถอยนะคุณครูป่านเชื่อว่าเธอทบทวนใหม่อีกนิดในเมนูเรียนรู้และจะทำได้ดีกว่าเดิมแน่นอนจ้า!';
+
+            if (accuracy >= 90) {
+                grade = 'A+';
+                title = 'ผู้พิทักษ์ทองเกียรติยศระดับวิเศษ 🥇';
+                desc = 'เก่งฉกาจสมกับเป็นนักสะกดคำควบกล้ำชั้น ป.๔ ของครูป่านเลยจ้า! ตอบถูกรวดเร็วแม่นยำที่สุด!';
+                badgeGrade.className = "w-16 h-16 bg-yellow-500 text-gray-900 rounded-2xl flex items-center justify-center font-black text-3xl border border-yellow-300";
+            } else if (accuracy >= 80) {
+                grade = 'A';
+                title = 'ผู้พิทักษ์เหรียญเงินวิชาภาษาไทย 🥈';
+                desc = 'ตอบผิดเพียงนิดเดียวเท่านั้น เข้าใจเรื่องคำควบและเสียงพยัญชนะได้ยอดเยี่ยมมากๆ เลย!';
+                badgeGrade.className = "w-16 h-16 bg-slate-400 text-gray-900 rounded-2xl flex items-center justify-center font-black text-3xl border border-slate-200";
+            } else if (accuracy >= 65) {
+                grade = 'B';
+                title = 'ผู้พิทักษ์เหรียญทองแดงคนเก่ง 🥉';
+                desc = 'ทำได้ดีแล้วจ้า! มีจุดเล็กๆ ที่โดนข้อลวงหลอกไปนิด ท่องจำความแตกต่างให้ขึ้นใจแล้วมาสู้ใหม่นะ';
+                badgeGrade.className = "w-16 h-16 bg-amber-600 text-white rounded-2xl flex items-center justify-center font-black text-3xl border border-amber-400";
+            } else if (accuracy >= 50) {
+                grade = 'C';
+                title = 'ยุวชนคนฝึกฝนคำควบกล้ำ';
+                desc = 'ผ่านเกณฑ์ครึ่งทางพอดี! แนะนำให้ปรึกษาวิธีสะกดคำเพิ่มเติมจากคุณครูป่านในคาบเรียนนะจ๊ะ';
+                badgeGrade.className = "w-16 h-16 bg-blue-700 text-white rounded-2xl flex items-center justify-center font-black text-3xl border border-blue-400";
+            } else {
+                grade = 'D';
+                title = 'พร้อมจะก้าวต่อไป';
+                desc = 'นี่คือโอกาสที่ดีในการทดสอบความพยายาม เรียนรู้ประเภทคำเพิ่ม แล้วมารับคำท้าทายจากครูป่านใหม่อีกรอบ!';
+                badgeGrade.className = "w-16 h-16 bg-rose-900 text-white rounded-2xl flex items-center justify-center font-black text-3xl border border-rose-500";
+            }
+
+            badgeGrade.textContent = grade;
+            badgeTitle.textContent = title;
+            badgeDesc.textContent = desc;
+        };
+
+        // สร้างการ์ดรีวิวคำศัพท์พร้อมปุ่มทบทวนสำหรับเด็กๆ ทุกคนในห้องเรียน
+        const renderReviewList = () => {
+            reviewContainer.innerHTML = '';
+            
+            userStats.forEach((stat) => {
+                const card = document.createElement('div');
+                
+                const borderClass = stat.correct 
+                    ? 'border-emerald-500 border-opacity-30 bg-emerald-950 bg-opacity-20' 
+                    : 'border-red-500 border-opacity-30 bg-red-950 bg-opacity-20';
+                
+                const icon = stat.correct ? '✅' : '❌';
+                const ansLabel = stat.userAnswer === 'timeout' ? 'หมดเวลา' : getThaiCategoryLabel(stat.userAnswer);
+                
+                card.className = `${borderClass} border p-3 rounded-xl flex flex-col justify-between text-sm`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-bold text-lg text-white">${stat.word}</span>
+                        <span>${icon}</span>
+                    </div>
+                    <div class="text-xs text-gray-300">
+                        <p>เฉลย: <span class="text-cyan-300 font-semibold">${getThaiCategoryLabel(stat.type)}</span></p>
+                        <p>เธอตอบ: <span class="${stat.correct ? 'text-emerald-400' : 'text-red-400'}">${ansLabel}</span></p>
+                        <p class="mt-1 text-[11px] text-gray-400 italic font-light">${stat.hint}</p>
+                    </div>
+                `;
+                reviewContainer.appendChild(card);
+            });
+        };
+    </script>
+</body>
+</html>
